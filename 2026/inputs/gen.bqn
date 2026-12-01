@@ -1,0 +1,53 @@
+#!/usr/bin/env bqn
+# Usage: ./gen.bqn outputFilename [seed (u for random, 1 for default)] [...day-specific args]
+# Day number is inferred as the numeric prefix of the filename
+MakeRand ← •MakeRand
+⟨MDSlash, Repr0⇐Repr⟩ ← •Import "../../utils/utils.bqn"
+
+Join ← {(≠𝕨)↓ ∾ 𝕨⊸∾¨ 𝕩}
+Repr ← '-'⌾⊑⍟('¯'=⊑) Repr0
+
+days ← •HashMap˜⟨⟩
+
+_gen ← {𝕩 days.Set 𝕗}
+
+_fxRand ← {p ← 10⋆𝕩-1 ⋄ p + 𝕨 𝕗.Range 9×p} # 𝕩-digit numbers, no leading zeroes
+
+_retryThis ← {𝕨𝔽{𝕨𝔽𝕘}𝕩 •_while_(≡⟜retry) retry} # retry 𝕨𝔽𝕩 until result isn't retry
+
+{ 𝕊r:
+  n ← ScaleF 2000
+  u ← ⌊n÷4
+  k ← 10⊸×•_while_ (<⟜u) 9
+  uv ← (k÷9) + u r.Deal k
+  r3a‿r3b ← 3⊸-⊸⋈¨ 1+ 2 r.Range 2
+  f3 ← 1↓ -⟜» ⌊12÷˜(↕4)× n-6×4
+  freqs ← 0∾r3a∾f3∾r3b
+  res ← r.Deal∘≠⊸⊏ (/freqs) / uv
+  •Show ⟨n, u, k, ≠res, ≠⍷res⟩
+  •Repr¨ res
+} _gen 1
+
+# {𝕊r:
+# } _gen
+
+ScaleD ← !
+ScaleF ← !
+retry ← {⇐}
+{
+  args ← •args
+  Arg ← {𝕊: (args↓˜↩1) ⊢ (1⌊≠)⊸↑args}
+  path ← ⋈⁼ Arg@
+  day ← •ParseFloat (∧`('0'⊸≤∧≤⟜'9'))⊸/ •file.Name path
+  seed ← ≠◶⟨1, ("u"⊸≡◶⟨•ParseFloat, {𝕊: s←•rand.Range 1e9 ⋄ •Out "Seed: "∾•Repr s ⋄ s}⟩)⊑⟩ Arg@
+  ScaleD ↩ Arg⊸{⟨⟩𝕊𝕩: 𝕩; ⟨a⟩𝕊𝕩: •ParseFloat a}
+  ScaleF ↩ Arg⊸{⟨⟩𝕊𝕩: 𝕩; ⟨a⟩𝕊𝕩: m←'x'=¯1⊑a ⋄ 𝕩⊸×⍟m •ParseFloat m-⊸↓a}
+
+  f ← days.Get day
+  rng ← MakeRand seed
+  rn ← 0
+  args0 ← args
+  res ← {𝕊: args↩args0 ⋄ rn+↩1 ⋄ F rng}•_while_ (retry⊸≡) retry
+  path •FLines ⋈⍟(2=•Type∘⊑) <˘⍟(2==) res
+  •Out ∾⟨"Wrote ",path,{1≠rn? ∾⟨"; ",•Repr rn, " retries"⟩; ""}⟩
+}
