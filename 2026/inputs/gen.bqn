@@ -24,9 +24,15 @@ _retryThis ← {𝕨𝔽{𝕨𝔽𝕘}𝕩 •_while_(≡⟜retry) retry} # retr
   f3 ← 1↓ -⟜» ⌊12÷˜(↕4)× n-6×4
   freqs ← 0∾r3a∾f3∾r3b
   res ← r.Deal∘≠⊸⊏ (/freqs) / uv
-  •Show ⟨n, u, k, ≠res, ≠⍷res⟩
+  # •Show ⟨n, u, k, ≠res, ≠⍷res⟩
   •Repr¨ res
 } _gen 1
+
+{𝕊r:
+  n ← ScaleF 950
+  k ← r.Range 6
+  "roygbv" ⊏˜ ≥⟜k⊸+ n r.Range 5
+} _gen 2
 
 # {𝕊r:
 # } _gen
