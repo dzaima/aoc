@@ -8,7 +8,7 @@
   
   path ⇐ •path
   args ⇐ •args
-  fast ⇐ ⟨⟩
+  fast ⇐ ⟨"1_fast"⟩
   all  ⇐ fast∾ ⊑¨ exp
   most ⇐ all
   orig ⇐ ∾⟜"_orig"¨ ⊑¨ exp
