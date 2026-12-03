@@ -34,6 +34,20 @@ _retryThis ← {𝕨𝔽{𝕨𝔽𝕘}𝕩 •_while_(≡⟜retry) retry} # retr
   "roygbv" ⊏˜ ≥⟜k⊸+ n r.Range 5
 } _gen 2
 
+{𝕊r:
+  n ← ScaleF 141
+  m ← n‿n⥊0
+  Add ← { o‿w←𝕩
+    ! o<w
+    py‿px ← p ← 2 r.Range n-w
+    m 1¨⌾(⟨p+0‿o, p+o‿w, ⟨py+w-o,px⟩, p+w-0‿o⟩⊸⊑)↩
+    @
+  }
+  Add∘{𝕊: 0⋈ 3+r.Range ¯3+ ⌊n÷2}¨ ↕n×2
+  Add∘{𝕊: w←3+r.Range ¯3+ ⌊n÷2 ⋄ ⟨1+r.Range w-1,w⟩}¨ ↕⌊n÷2.5
+  m⊏".#"
+} _gen 3
+
 # {𝕊r:
 # } _gen
 
