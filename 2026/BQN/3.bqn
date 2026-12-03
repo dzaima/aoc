@@ -10,11 +10,16 @@ n←≠l ← >'#'=•FLines 2026‿3 Input •args
 # O(treeCount^2) part 2:
 yxs ← ys‿xs ← MDSlashI l
 •Show p1+´ ys { y 𝕊 x:
-  ds ← yxs - y‿x
-  ds (∧´ 0<ds)⊸/¨↩
-  dys‿dxs ← ds
-  pt3 ← ⟨y-dxs, x+dys⟩
-  pt4 ← pt3 + ds
-  m ← ∧´ (≥⟜0∧<⟜n)¨ ∾pt3‿pt4
-  +´ ∧´ {l Select˜ m⊸/¨ 𝕩}¨ pt3‿pt4
+  # t.2. # 2: element of yxs; t: top-left corner
+  # 1... # 1: y‿x
+  # ...4
+  # .3.b # b: bottom-left corner
+  
+  m ← (y>ys) ∧ x<xs # 1 & 2 are ordered correctly
+  dy ← y-ys # dy of t…1
+  dx ← xs-x # dx of t…2
+  by‿bx← b← ys‿x + <dy+dx # bottom-right corner
+  m∧↩ ∧´ b<n # bottom-right corner is in-bounds (top-left implicitly is)
+  
+  +´ ∧´{l Select˜ m⊸/¨ 𝕩}¨ ⟨⟨by-dy,bx⟩, ⟨by,bx-dx⟩⟩ # compute points 3 & 4, test their value in the input
 }¨ xs
