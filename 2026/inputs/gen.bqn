@@ -48,6 +48,22 @@ _retryThis ← {𝕨𝔽{𝕨𝔽𝕘}𝕩 •_while_(≡⟜retry) retry} # retr
   m⊏".#"
 } _gen 3
 
+{𝕊r:
+  {𝕊:
+    n ← ScaleF 4000
+    ls ← 2 + n r.Range 7
+    lt ← +´ls
+    
+    p2a ← ⌊n × 0.4 + 1e¯2× 0.5-r.Range 0
+    all ← lt⥊ p2a r.Range 6
+    on ← 1=lt r.Range 3
+    v ← on×1+all
+    ⟨⟩≡/{∧´ {∧´ ⊑⊸=⍟(×≠) >⟜0⊸/ 𝕩}˘ ⍉↑‿𝕩⥊v}¨ 1+↕p2a-1? # ensure that the intended part 2 solution is indeed the solution
+      (/ls) ⊔ v⊏"?roygbv"
+    ; retry
+  }_retryThis @
+} _gen 4
+
 # {𝕊r:
 # } _gen
 
