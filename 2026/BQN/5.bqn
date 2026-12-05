@@ -1,36 +1,60 @@
 #!/usr/bin/env bqn
-⟨Split, _fx_, Input⟩ ← •Import "../../utils/utils.bqn"
+⟨Split, Input⟩ ← •Import "../../utils/utils.bqn"
+PN ← •ParseFloat
 l ← 1↓¨ ¯1↓¨ ' 'Split •FChars 2026‿5 Input •args
 
-ol ← 1↓8⋆↕7 # octal length change boundaries, up to the max input of 99999
-ops ← ⌽¨ 1↓↑8⋆↕6
+_fmtMany_ ← { base _𝕣_ maxLen: # batch-format a bunch of numbers to a given base, giving a separate character matrix per length
+  lcs ← base⋆1+↕maxLen
+  pows ← ⌽¨ 1↓↑1»lcs
+  {{'0'+base| ⌊ 𝕩 ÷⌜ pows⊑˜⊑lcs⍋⊑𝕩}¨ (×≠¨)⊸/ (lcs⍋𝕩)⊔𝕩}
+}
+B10 ← 10 _fmtMany_ 4
 
-fs ← { # ⟨ioKind, Valid, Fn⟩; ioKind: 2:num→num; 1:num→str; 0:str→str
-  ∧´(𝕩≤'9')∧𝕩≥'0'? ⟨2, <⟜(1e4÷p←10⋆≠𝕩), (•ParseFloat 𝕩)+p×⊢⟩;
-  '*'=⊑𝕩?          ⟨2, ≤⟜(⌊9999÷n←•ParseFloat 1↓𝕩), n⊸×⟩;
-  '/'=⊑𝕩?          ⟨2, 1,  ⌊ ÷⟜(•ParseFloat 1↓𝕩)⟩;
-  "bksp":          ⟨2, 1,  ⌊ ÷⟜10⟩;
-  "oct":           ⟨1, <⟜4096, {𝕩 ('0'+8|⌊∘÷) ops ⊏˜ ol⍋ 𝕩}⟩;
+# possible element kinds:
+#  ⟨1, Valid, Fn⟩: num→num transform
+#  ⟨0, Valid, Fn⟩: num→str transform
+#  ⟨@, Fn⟩:        str→str transform
+fs ← {
+  ∧´(𝕩≤'9')∧𝕩≥'0'? ⟨1, <⟜(1e4÷p←10⋆≠𝕩), (PN 𝕩)+p×⊢⟩;
+  '*'=⊑𝕩? n←PN 1↓𝕩⋄⟨1, ≤⟜(⌊9999÷n),     n⊸×⟩;
+  '/'=⊑𝕩?          ⟨1, 1,               ⌊ ÷⟜(PN 1↓𝕩)⟩;
+  "bksp":          ⟨1, 1,               ⌊ ÷⟜10⟩;
+  "oct":           ⟨0, <⟜4096,          8 _fmtMany_ 4⟩;
   a‿'-'‿'>'‿b:
     ! (4=≠𝕩) ∧ '0'≠⊑b
-    ⟨0, 1, ⊢ + (b-a) × (a=⊢)⟩
+    ⟨@, (⊢ + (b-a) × a=⊢) (⊢/˜·∨˝˘a⊸=)¨⟩ # filter to inputs that actually have the to-be-replaced digit before replacing
 }¨ l
 
-m ← 1e4⥊0
+m ← 1e4⥊0 # mask of which numbers have been encountered
 
-Step ← { 𝕊 strs‿nums:
-  rs0‿rn0 ← ∾¨ ⊔´ <˘⍉> { # ⟨returnsNums, results⟩
-    0‿OK‿F: ⟨0, F¨ OK⊸/ strs⟩;
-    k‿OK‿F: ⟨2=k, F OK⊸/ nums⟩
+# s0 and n0 are the same set of numbers, just in different representations
+# s0 is a list of n‿numberLength⥊"1234…", one such matrix per number length
+Step ← { 𝕊 s0‿n0:
+  # get all the possible results; some buttons prefer giving/taking strings, some numbers
+  s1‿n1 ← ∾¨ ⊔´ <˘⍉> { # ⟨returnsNums, results⟩
+    ⟨@, F⟩: ⟨0, F s0⟩;
+    k‿OK‿F: ⟨k, F OK⊸/ n0⟩
   }¨ fs
-  rs‿rn ← ⟨rs0∾•Repr¨rn0, (•ParseFloat¨rs0)∾rn0⟩
-  rs‿rn ((∊rn) ∧ ¬rn⊏m)⊸/¨↩
-  m 1¨⌾(rn⊸⊏)↩
+  
+  n1 ((∊n1) ∧ ¬n1⊏m)⊸/↩ # filter numbers to unique ones that haven't yet been hit
+  
+  sn‿s2 ← <˘⍉> { # main string result processing
+    n ← +⟜(10⊸×)´ ⌽<˘ '0'-˜⍉𝕩 # parse the strings to numbers
+    (¬n⊏m)⊸/¨ n‿𝕩 # filter to ones that haven't yet been hit
+  }¨ s1
+  
+  ns ← B10 n1 # convert number results to strings
+  
+  rn ← n1 ∾ ∾sn # final number list
+  rs ← ∾¨ (⊐(1⊑≢)¨)⊸⊔ s2∾ns # final string list
+  # rs ⍷¨↩ # not worth it
+  
+  m 1¨⌾(rn⊸⊏)↩ # mark completed numbers
   rs‿rn
 }
 
-st ← ⟨⟨"0"⟩, ⋈0⟩
+st ← ⟨⟨≍"0"⟩, ⋈0⟩ # initial state
 st Step⍟3↩
-•Show +´/m
+•Show +´/m # part 1
 Step•_while_{×≠1⊑𝕩} st
-•Show +´/m
+•Show +´/m # part 2
