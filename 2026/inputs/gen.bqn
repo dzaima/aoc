@@ -64,6 +64,30 @@ _retryThis ← {𝕨𝔽{𝕨𝔽𝕘}𝕩 •_while_(≡⟜retry) retry} # retr
   }_retryThis @
 } _gen 4
 
+{𝕊r:
+  n ← ScaleF 41
+  map ← n‿n⥊ r.Deal ×˜n
+  anchors ← ⟨
+    47‿30
+    29‿59
+    56‿35
+  ⟩
+  
+  # randomize anchors
+  anchors ⌽¨⍟(r.Range 2)↩
+  anchors -⌾⊑∘⌽¨⍟(r.Range 4)↩
+  
+  anchors -⟜(<⌊´)↩
+  anchors +↩ <r.Range¨ n - ⌈´anchors # put anchors in random positions
+  anchorsSrc ← MDSlash map∊1‿2‿3
+  ∧´ ¬anchors ∊ anchorsSrc?
+    map {1‿2‿3∾3↑𝕩}⌾((anchors∾anchorsSrc)⊸⊑)↩
+    map +↩ (map=0)×345+n×n # replace 0 with 2026
+    •Show ⌈´⥊map
+    {∾⟨•Repr ⋈⁼⍷⊑¨𝕩, '-', 1↓∾(','∾•Repr)¨ 1⊑¨𝕩⟩}¨ (⊐⊑¨)⊸⊔ r.Range⟜2∘≠⊸(⌽⍟⊣¨) >´¨⊸/ {∾⥊map⋈¨¨ ¯1⊸≠⊸/¨ <⎉1⍉> (¯1(«˘⋈»˘)𝕩) ∾ ¯1¨∘⊏⊸(«⋈»)𝕩} map
+  ; retry
+}_retryThis _gen 6
+
 # {𝕊r:
 # } _gen
 
