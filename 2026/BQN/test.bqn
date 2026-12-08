@@ -6,6 +6,7 @@
     ⟨ "3", 317‿1280⟩
     ⟨ "4", 7970‿1589⟩
     ⟨ "6", 1050‿"59,30"⟩
+    ⟨ "8", "luulsjuuxesjupuu"‿"xesjuuplxessluup"⟩
   ⟩
   
   path ⇐ •path

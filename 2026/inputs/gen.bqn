@@ -88,6 +88,15 @@ _retryThis ← {𝕨𝔽{𝕨𝔽𝕘}𝕩 •_while_(≡⟜retry) retry} # retr
   ; retry
 }_retryThis _gen 6
 
+{𝕊r:
+  len ← ScaleF 16
+  •Show ⟨
+    "Seed: " ∾ 'a'+8 r.Range 26
+    "Password start: " ∾ •Repr 1700 + ¯20+r.Range 40
+    "Password length: " ∾ •Repr len
+  ⟩
+} _gen 8
+
 # {𝕊r:
 # } _gen
 

@@ -1,0 +1,3 @@
+Seed: xpluujse
+Password start: 1690
+Password length: 16
