@@ -26,7 +26,7 @@ Count ⇐ ⊐˜∘⊣⊏ ≠∘⊣↑ /⁼∘⊐
 _fx_ ⇐ {F _𝕣_ 𝔾 𝕩: ⊑{p‿n:n⋈F n}•_while_(𝔾´) 𝕩⋈𝔽𝕩} # fixed-point
 _fi_ ⇐ {F _𝕣_ 𝔾 𝕩: ¯1↓{𝕩∾<F ¯1⊑𝕩}•_while_(𝔾´¯2↑⊢) 𝕩⋈𝔽𝕩} # fixed-point with immediates
 
-SelectInds ← {+´ (1«×`⌾⌽≢𝕩) × <˘⍟(2≤=) 𝕨}
+SelectInds ⇐ {+´ (1«×`⌾⌽≢𝕩) × <˘⍟(2≤=) 𝕨}
 Select ⇐ SelectInds⊏⥊∘⊢
 _underSelect_ ⇐ {𝔽⌾((𝕘 SelectInds 𝕩)⊏⥊) 𝕩} # fast version of 𝔽⌾((<˘⍉𝕘)⊸⊑) 𝕩
 
