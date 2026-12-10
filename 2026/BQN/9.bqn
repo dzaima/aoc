@@ -31,17 +31,13 @@ part1 ← ⊢ _fix _fx_≢ m
 Score ← {+´⥊(𝕩⊏uScore) × 1+(↕n) +⌜ 1000×↕n}
 •Show Score part1
 
-Opv ← ⊏⟜1‿0‿3‿2
-next ← (↕≠chrs) {{⟨a⟩: a; ¯1} 𝕩⊸≠⊸/ /𝕨⊑uDirs}⌜ Opv ↕4 # next direction from char & direction
 
-offs ← ⟨¯1‿0, 1‿0, 0‿¯1, 0‿1⟩
-uDirsI ← /¨ 2|uDirs
 
 # flood fill of a unique number per chain; 0 for unknown cells which aren't pointed to by a known trace; initialized to random indices for quicker convergence
 ff ← 0¨⌾((⥊0=part1)/⥊) 1 + (•MakeRand 1).Deal∘≠⌾⥊ m
 hu‿hd‿hl‿hr ← 2|uDirsT
 # 𝕨 of Fix2, and 𝕩 of Fix3, are an array to be passed as that⊸⌊_fix, i.e., for each direction, an array per cell of 0 for "disable this path" and 81 for "keep as-is"
-Fix2 ← { 𝕨 𝕊 m:
+Fix2 ← { 𝕨 𝕊 m: # returns updated 𝕨 with disabled connections which'd create a (too small) cycle
   # do the flood-fill
   Merge ← {
     n ← 𝕩⌈´⟨«𝕩×m⊏hu, »𝕩×m⊏hd, «˘𝕩×m⊏hl, »˘𝕩×m⊏hr⟩
@@ -58,6 +54,7 @@ Fix2 ← { 𝕨 𝕊 m:
   ⟩
 }
 
+# alternate running Fix2 and _fix while there are still unknown cells remaining
 Fix3 ← { 𝕨𝕊𝕩:
   𝕩 Fix2⟜𝕨 ↩
   𝕨 𝕩⊸⌊_fix _fx_≢ ↩
